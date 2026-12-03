@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي اختيار الفريق - أ/ عبد الرحمن عبد الله</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #1e1b4b 100%);
+            --card-bg: #111827;
+            --text-main: #f9fafb;
+            --text-muted: #a5b4fc;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --option-bg: #1f2937;
+            --option-border: #374151;
+            --status-bg: #182234;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            --header-gradient: linear-gradient(90deg, #818cf8, #38bdf8);
+        }
+
+        body.theme-vibrant {
+            --bg-gradient: linear-gradient(135deg, #e0e7ff 0%, #f5f3ff 50%, #ecfdf5 100%);
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-main: #1e1b4b;
+            --text-muted: #4338ca;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --option-bg: #f8faff;
+            --option-border: #c7d2fe;
+            --status-bg: #eef2ff;
+            --shadow: 0 10px 25px rgba(79, 70, 229, 0.15);
+            --header-gradient: linear-gradient(90deg, #4f46e5, #06b6d4);
+        }
+
+        body.theme-light {
+            --bg-gradient: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --option-bg: #ffffff;
+            --option-border: #e2e8f0;
+            --status-bg: #f1f5f9;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            --header-gradient: linear-gradient(90deg, #2563eb, #3b82f6);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+
+        .chem {
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
+            font-weight: 700;
+            padding: 0 2px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 6px;
+        }
+
+        .designer-mini {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            background: var(--status-bg);
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--option-border);
+        }
+
+        .theme-switcher {
+            display: flex;
+            gap: 3px;
+            background: var(--status-bg);
+            padding: 3px;
+            border-radius: 20px;
+            border: 1px solid var(--option-border);
+        }
+
+        .theme-btn {
+            border: none;
+            background: none;
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 15px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .theme-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px dashed var(--option-border);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            background: var(--header-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .form-group {
+            background: var(--status-bg);
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--option-border);
+            text-align: center;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.92rem;
+            color: var(--text-main);
+        }
+
+        .text-input {
+            width: 100%;
+            max-width: 380px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            text-align: center;
+            font-weight: bold;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .rules-card {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            text-align: right;
+            line-height: 1.55;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--status-bg);
+            padding: 7px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border: 1px solid var(--option-border);
+        }
+
+        .badge-player { color: #38bdf8; }
+        .badge-score { color: #10b981; }
+        .badge-timer { color: #f59e0b; }
+        .badge-timer.danger { color: #ef4444; animation: pulse 0.8s infinite; }
+        .badge-qnum { color: #a5b4fc; }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: var(--option-border);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            font-size: 0.98rem;
+            line-height: 1.55;
+            margin-bottom: 10px;
+            color: var(--text-main);
+            background: var(--status-bg);
+            padding: 11px 14px;
+            border-radius: 12px;
+            border-right: 4px solid var(--primary);
+            font-weight: 700;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .option-btn {
+            background: var(--option-bg);
+            border: 1.5px solid var(--option-border);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: right;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.35;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--status-bg);
+        }
+
+        .option-letter {
+            background: var(--status-bg);
+            border: 1px solid var(--option-border);
+            color: var(--primary);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: #064e3b !important;
+            border-color: #10b981 !important;
+            color: #ecfdf5 !important;
+        }
+
+        .option-btn.wrong {
+            background: #7f1d1d !important;
+            border-color: #ef4444 !important;
+            color: #fef2f2 !important;
+            animation: shake 0.3s;
+        }
+
+        .bottom-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .feedback-banner {
+            display: none;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .btn-next {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+
+        .designer-footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--option-border);
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        /* تصميم بطاقة المشاركة الفخمة */
+        .end-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .luxury-cert {
+            background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+            border: 3px solid #f59e0b;
+            border-radius: 20px;
+            padding: 16px 14px;
+            margin-bottom: 10px;
+            color: #f8fafc;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .cert-inner-border {
+            border: 1px dashed rgba(245, 158, 11, 0.5);
+            border-radius: 14px;
+            padding: 12px 10px;
+        }
+
+        .cert-game-title {
+            color: #fbbf24;
+            font-size: 1.12rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .cert-sub {
+            font-size: 0.76rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .cert-player-box {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+        }
+
+        .cert-player-name {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #38bdf8;
+        }
+
+        .cert-institute {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .tier-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-size: 1.02rem;
+            font-weight: 900;
+            margin: 4px 0 6px 0;
+            color: #ffffff;
+        }
+
+        .final-score {
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: #34d399;
+        }
+
+        .cert-stats {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .cert-supervision {
+            border-top: 1px solid rgba(245, 158, 11, 0.35);
+            padding-top: 7px;
+            margin-top: 5px;
+        }
+
+        .cert-supervision-label {
+            font-size: 0.7rem;
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .cert-supervision-name {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+
+        .share-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-share {
+            padding: 11px 8px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.84rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-whatsapp-img { background: linear-gradient(135deg, #25d366, #128c7e); }
+        .btn-download-img { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+
+        .share-hint {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 7px;
+            line-height: 1.45;
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+    <div class="container">
+        <div>
+            <div class="top-bar">
+                <span class="designer-mini">أ/ عبد الرحمن عبد الله</span>
+                <div class="theme-switcher">
+                    <button class="theme-btn" id="btn-theme-vibrant" onclick="setTheme('vibrant')">ملون</button>
+                    <button class="theme-btn" id="btn-theme-light" onclick="setTheme('light')">أبيض</button>
+                    <button class="theme-btn active" id="btn-theme-dark" onclick="setTheme('dark')">داكن</button>
+                </div>
+            </div>
+
+            <!-- شاشة البداية -->
+            <div id="start-screen">
+                <header>
+                    <h1>⚛️ تحدي اختيار الفريق (2ث أزهر)</h1>
+                </header>
+                <div class="form-group">
+                    <label for="player-name-input">👤 اكتب اسمك بالكامل (ثلاثي):</label>
+                    <input type="text" id="player-name-input" class="text-input" placeholder="مثال: أحمد محمد محمود">
+
+                    <label for="institute-name-input">🏫 اكتب اسم معهدك:</label>
+                    <input type="text" id="institute-name-input" class="text-input" placeholder="اكتب اسم المعهد هنا...">
+
+                    <div class="rules-card">
+                        <strong>📋 قواعد التحدي السريع:</strong>
+                        <ul style="margin-right: 18px; margin-top: 4px;">
+                            <li>التحدي <strong>10 أسئلة</strong> في الباب الأول والثاني (بترتيب مختلف لكل طالب).</li>
+                            <li>وقت كل سؤال <strong>45 ثانية</strong> (كلما أسرعت زادت نقاطك).</li>
+                            <li>في النهاية ستصدر لك <strong>بطاقة إنجاز مصورة</strong> لمشاركتها فوراً.</li>
+                        </ul>
+                    </div>
+
+                    <button class="btn-primary" onclick="startQuiz()">🚀 ابدأ التحدي الآن</button>
+                </div>
+            </div>
+
+            <!-- شاشة الأسئلة -->
+            <div id="quiz-screen" class="hidden">
+                <div class="status-bar">
+                    <span class="badge-player">👤 <span id="display-player-name">الطالب</span></span>
+                    <span class="badge-qnum">📌 <span id="q-counter">1/10</span></span>
+                    <span class="badge-timer" id="timer-display">⏱️ 45 ث</span>
+                    <span class="badge-score">🏆 <span id="score-val">0</span></span>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+
+                <div class="question-box" id="question-text">جارٍ التحميل...</div>
+
+                <div class="options-grid" id="options-container"></div>
+
+                <div class="bottom-controls">
+                    <div class="feedback-banner" id="feedback-banner"></div>
+                    <button class="btn-next" id="btn-next" onclick="nextQuestion()">السؤال التالي ⬅️</button>
+                </div>
+            </div>
+
+            <!-- شاشة البطاقة المصورة الفخمة -->
+            <div id="end-screen" class="end-screen">
+                <div class="luxury-cert" id="export-card">
+                    <div class="cert-inner-border">
+                        <div class="cert-game-title">⚛️ تحدي اختيار الفريق - كيمياء (2ث)</div>
+                        <div class="cert-sub">شهادة اجتياز المرحلة الفردية وتحديد المستوى</div>
+
+                        <div class="cert-player-box">
+                            <div class="cert-player-name" id="cert-student-name"></div>
+                            <div class="cert-institute" id="cert-institute-name"></div>
+                        </div>
+
+                        <div class="tier-badge" id="tier-badge">الفئة A</div>
+
+                        <div>
+                            <span class="final-score" id="final-score-val">0 نقطة</span>
+                        </div>
+                        <div class="cert-stats" id="stats-summary"></div>
+
+                        <div class="cert-supervision">
+                            <div class="cert-supervision-label">تحت إشراف وتصميم</div>
+                            <div class="cert-supervision-name">أ/ عبد الرحمن عبد الله &nbsp;•&nbsp; <span class="chem">01021779644</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="share-buttons">
+                    <button class="btn-share btn-whatsapp-img" id="btn-share-img" onclick="handleSmartShare()">📤 مشاركة البطاقة كصورة</button>
+                    <button class="btn-share btn-download-img" onclick="downloadResultImage()">📥 حفظ الصورة في الهاتف</button>
+                </div>
+                <div class="share-hint" id="share-hint"></div>
+            </div>
+        </div>
+
+        <!-- التوقيع الثابت في جميع الشاشات -->
+        <div class="designer-footer">
+            مصمم اللعبة: أ/ عبد الرحمن عبد الله &nbsp;|&nbsp; <span class="chem">01021779644</span>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx;
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                if (type === 'correct') {
+                    [659.25, 880].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                        gain.gain.setValueAtTime(0, now + i * 0.1);
+                        gain.gain.linearRampToValueAtTime(0.16, now + i * 0.1 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.25);
+                    });
+                } else if (type === 'wrong') {
+                    [160, 120].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.12);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.12); osc.stop(now + idx * 0.12 + 0.12);
+                    });
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+                        gain.gain.setValueAtTime(0, now + idx * 0.1);
+                        gain.gain.linearRampToValueAtTime(0.14, now + idx * 0.1 + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.1); osc.stop(now + idx * 0.1 + 0.35);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        const baseQuestions = [
+            {
+                q: 'العالم الذي شبه الذرة بالمجموعة الشمسية (نواة مركزية تدور حولها الإلكترونات) هو ........',
+                options: ['طومسون', 'رذرفورد', 'دالتون', 'بور'],
+                ans: 1
+            },
+            {
+                q: 'يختلف الطيف الخطي من عنصر لآخر بسبب اختلاف ........',
+                options: ['العدد الذري لكل عنصر', 'عدد النيوترونات', 'الحالة الفيزيائية للعنصر', 'كتلة الإلكترون'],
+                ans: 0
+            },
+            {
+                q: 'أقصى عدد من الإلكترونات يتشبع به مستوى الطاقة الرئيسي الثالث (<span class="chem">M</span>) يساوي ........',
+                options: ['<span class="chem">8</span> إلكترونات', '<span class="chem">18</span> إلكتروناً', '<span class="chem">32</span> إلكتروناً', '<span class="chem">2</span> إلكترون'],
+                ans: 1
+            },
+            {
+                q: 'عدد الأوربيتالات في المستوى الفرعي (<span class="chem">d</span>) يساوي ........',
+                options: ['<span class="chem">1</span>', '<span class="chem">3</span>', '<span class="chem">5</span>', '<span class="chem">7</span>'],
+                ans: 2
+            },
+            {
+                q: 'عدد الكم الذي يحدد اتجاه دوران الإلكترون حول محوره (مع أو عكس عقارب الساعة) هو عدد الكم ........',
+                options: ['الرئيسي (<span class="chem">n</span>)', 'الثانوي (<span class="chem">l</span>)', 'المغناطيسي (<span class="chem">m<sub>l</sub></span>)', 'المغزلي (<span class="chem">m<sub>s</sub></span>)'],
+                ans: 3
+            },
+            {
+                q: 'طبقاً لمبدأ البناء التصاعدي، أي المستويات الفرعية التالية يُملأ بالإلكترونات أولاً؟',
+                options: ['<span class="chem">3d</span>', '<span class="chem">4s</span>', '<span class="chem">4p</span>', '<span class="chem">4d</span>'],
+                ans: 1
+            },
+            {
+                q: 'التوزيع الإلكتروني الصحيح لذرة النيتروجين (<span class="chem"><sub>7</sub>N</span>) حسب مبدأ البناء التصاعدي هو ........',
+                options: [
+                    '<span class="chem">1s<sup>2</sup>, 2s<sup>2</sup>, 2p<sup>3</sup></span>',
+                    '<span class="chem">1s<sup>2</sup>, 2s<sup>3</sup>, 2p<sup>2</sup></span>',
+                    '<span class="chem">1s<sup>2</sup>, 2s<sup>2</sup>, 2p<sup>4</sup></span>',
+                    '<span class="chem">1s<sup>2</sup>, 2s<sup>1</sup>, 2p<sup>4</sup></span>'
+                ],
+                ans: 0
+            },
+            {
+                q: 'عدد الإلكترونات المفردة في المستوى الفرعي (<span class="chem">2p<sup>4</sup></span>) لذرة الأكسجين (<span class="chem"><sub>8</sub>O</span>) يساوي ........',
+                options: ['<span class="chem">1</span>', '<span class="chem">2</span>', '<span class="chem">3</span>', '<span class="chem">4</span>'],
+                ans: 1
+            },
+            {
+                q: 'عنصر عدده الذري (<span class="chem">12</span>) يقع في الجدول الدوري الحديث في ........',
+                options: [
+                    'الدورة الثانية والمجموعة <span class="chem">2A</span>',
+                    'الدورة الثالثة والمجموعة <span class="chem">2A</span>',
+                    'الدورة الثالثة والمجموعة <span class="chem">1A</span>',
+                    'الدورة الرابعة والمجموعة <span class="chem">2A</span>'
+                ],
+                ans: 1
+            },
+            {
+                q: 'عناصر الفئة (<span class="chem">s</span>) والفئة (<span class="chem">p</span>) ما عدا الغازات النبيلة تُسمى بالعناصر ........',
+                options: ['الممثلة', 'الانتقالية الرئيسية', 'الانتقالية الداخلية', 'الخاملة'],
+                ans: 0
+            }
+        ];
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function prepareRandomizedQuestions() {
+            const shuffledQs = shuffleArray(baseQuestions);
+            return shuffledQs.map(item => {
+                const optionsWithFlag = item.options.map((optText, idx) => ({
+                    text: optText,
+                    isCorrect: idx === item.ans
+                }));
+                const shuffledOpts = shuffleArray(optionsWithFlag);
+                return {
+                    q: item.q,
+                    options: shuffledOpts.map(o => o.text),
+                    ans: shuffledOpts.findIndex(o => o.isCorrect)
+                };
+            });
+        }
+
+        let quizQuestions = [];
+        let playerName = "";
+        let instituteName = "";
+        let currentQ = 0;
+        let score = 0;
+        let correctCount = 0;
+        let timeLeft = 45;
+        let timerInterval;
+        let isAnswered = false;
+        let preGeneratedImageFile = null;
+        let preGeneratedDataUrl = null;
+        const letters = ["أ", "ب", "ج", "د"];
+
+        function setTheme(theme) {
+            document.body.className = `theme-${theme}`;
+            document.querySelectorAll(".theme-btn").forEach(btn => btn.classList.remove("active"));
+            document.getElementById(`btn-theme-${theme}`).classList.add("active");
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById("player-name-input").value.trim();
+            const instInput = document.getElementById("institute-name-input").value.trim();
+
+            if (!nameInput) {
+                alert("من فضلك اكتب اسمك أولاً قبل بدء التحدي!");
+                return;
+            }
+
+            playerName = nameInput;
+            instituteName = instInput || "معهد أزهري";
+            quizQuestions = prepareRandomizedQuestions();
+            currentQ = 0;
+            score = 0;
+            correctCount = 0;
+            preGeneratedImageFile = null;
+            preGeneratedDataUrl = null;
+
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.remove("hidden");
+            document.getElementById("display-player-name").innerText = playerName.split(" ")[0];
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            clearInterval(timerInterval);
+            timeLeft = 45;
+
+            const qObj = quizQuestions[currentQ];
+            document.getElementById("q-counter").innerText = `${currentQ + 1}/${quizQuestions.length}`;
+            document.getElementById("score-val").innerText = score;
+            document.getElementById("progress-fill").style.width = `${(currentQ / quizQuestions.length) * 100}%`;
+            document.getElementById("question-text").innerHTML = `${currentQ + 1}. ${qObj.q}`;
+
+            const feedback = document.getElementById("feedback-banner");
+            feedback.style.display = "none";
+            document.getElementById("btn-next").style.display = "none";
+
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            qObj.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerHTML = `<span class="option-letter">${letters[idx]}</span> <span>${opt}</span>`;
+                btn.onclick = () => handleAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerEl = document.getElementById("timer-display");
+            timerEl.classList.remove("danger");
+            timerEl.innerText = `⏱️ ${timeLeft} ث`;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = `⏱️ ${timeLeft} ث`;
+
+                if (timeLeft <= 10) {
+                    timerEl.classList.add("danger");
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            if (isAnswered) return;
+            isAnswered = true;
+            playSound('wrong');
+
+            const qObj = quizQuestions[currentQ];
+            const allBtns = document.querySelectorAll(".option-btn");
+            allBtns.forEach(b => b.disabled = true);
+            allBtns[qObj.ans].classList.add("correct");
+
+            const feedback = document.getElementById("feedback-banner");
+            feedback.style.display = "block";
+            feedback.style.background = "rgba(239, 68, 68, 0.15)";
+            feedback.style.color = "#f87171";
+            feedback.innerText = `⏰ انتهى الوقت! الإجابة الصحيحة هي: (${letters[qObj.ans]})`;
+
+            document.getElementById("btn-next").style.display = "block";
+        }
+
+        function handleAnswer(selectedIdx, selectedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const qObj = quizQuestions[currentQ];
+            const allBtns = document.querySelectorAll(".option-btn");
+            allBtns.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById("feedback-banner");
+            feedback.style.display = "block";
+
+            if (selectedIdx === qObj.ans) {
+                selectedBtn.classList.add("correct");
+                const speedBonus = Math.ceil(timeLeft / 9);
+                score += (10 + speedBonus);
+                correctCount++;
+                playSound('correct');
+
+                feedback.style.background = "rgba(16, 185, 129, 0.15)";
+                feedback.style.color = "#10b981";
+                feedback.innerText = `✅ أحسنت! +10 نقاط أساسية و +${speedBonus} بونص سرعة`;
+            } else {
+                selectedBtn.classList.add("wrong");
+                allBtns[qObj.ans].classList.add("correct");
+                playSound('wrong');
+
+                feedback.style.background = "rgba(239, 68, 68, 0.15)";
+                feedback.style.color = "#f87171";
+                feedback.innerText = `❌ إجابة غير صحيحة! الصواب هو (${letters[qObj.ans]})`;
+            }
+
+            document.getElementById("score-val").innerText = score;
+            document.getElementById("btn-next").style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            playSound('win');
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("end-screen").style.display = "block";
+
+            document.getElementById("cert-student-name").innerText = playerName;
+            document.getElementById("cert-institute-name").innerText = `معهد: ${instituteName}`;
+            document.getElementById("final-score-val").innerText = `${score} نقطة`;
+            document.getElementById("stats-summary").innerText = `إجابات صحيحة: ${correctCount} من ${quizQuestions.length}`;
+
+            const tierBadge = document.getElementById("tier-badge");
+            let tierText = "";
+            let tierColor = "";
+
+            if (correctCount >= 8) {
+                tierText = "الفئة الذهبية (A) 👑";
+                tierColor = "linear-gradient(135deg, #f59e0b, #b45309)";
+                confetti({ particleCount: 100, spread: 70 });
+            } else if (correctCount >= 6) {
+                tierText = "الفئة الفضية (B) ⭐";
+                tierColor = "linear-gradient(135deg, #3b82f6, #1d4ed8)";
+                confetti({ particleCount: 50, spread: 50 });
+            } else if (correctCount >= 4) {
+                tierText = "الفئة البرونزية (C) 🛡️";
+                tierColor = "linear-gradient(135deg, #10b981, #047857)";
+            } else {
+                tierText = "الفئة الصاعدة (D) 🚀";
+                tierColor = "linear-gradient(135deg, #8b5cf6, #6d28d9)";
+            }
+
+            tierBadge.innerText = tierText;
+            tierBadge.style.background = tierColor;
+
+            setTimeout(prepareCardImageInBackground, 400);
+        }
+
+        async function prepareCardImageInBackground() {
+            try {
+                const card = document.getElementById("export-card");
+                const canvas = await html2canvas(card, {
+                    scale: 2.5,
+                    useCORS: true,
+                    backgroundColor: "#0f172a"
+                });
+                preGeneratedDataUrl = canvas.toDataURL("image/png");
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        preGeneratedImageFile = new File([blob], `بطاقة_${playerName.replace(/\s+/g, '_')}.png`, {
+                            type: "image/png"
+                        });
+                    }
+                }, "image/png");
+            } catch (e) {
+                console.error("Image prep error:", e);
+            }
+        }
+
+        function isMobileDevice() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
+        async function handleSmartShare() {
+            const hintEl = document.getElementById("share-hint");
+
+            if (!preGeneratedImageFile || !preGeneratedDataUrl) {
+                await prepareCardImageInBackground();
+            }
+
+            if (isMobileDevice() && navigator.share && preGeneratedImageFile) {
+                try {
+                    await navigator.share({
+                        files: [preGeneratedImageFile],
+                        title: "بطاقة تحدي الكيمياء - أ/ عبد الرحمن عبد الله"
+                    });
+                    return;
+                } catch (err) {
+                    if (err.name === "AbortError") return;
+                }
+            }
+
+            downloadResultImage();
+
+            if (isMobileDevice()) {
+                hintEl.innerHTML = "✅ تم حفظ البطاقة في الاستوديو! <br>افتح واتساب وأرسل الصورة، أو <b>افتح اللعبة في متصفح Chrome</b> للمشاركة المباشرة.";
+            } else {
+                hintEl.innerText = "✅ تم تحميل البطاقة كصورة على جهازك! اسحبها وأرسلها على واتساب أو فيسبوك.";
+            }
+        }
+
+        function downloadResultImage() {
+            if (preGeneratedDataUrl) {
+                const link = document.createElement("a");
+                link.download = `بطاقة_${playerName}.png`;
+                link.href = preGeneratedDataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                const card = document.getElementById("export-card");
+                html2canvas(card, { scale: 2.5, backgroundColor: "#0f172a" }).then(canvas => {
+                    const link = document.createElement("a");
+                    link.download = `بطاقة_${playerName}.png`;
+                    link.href = canvas.toDataURL("image/png");
+                    link.click();
+                });
+            }
+        }
+
+        window.onload = () => {
+            setTheme('dark');
+            document.body.addEventListener('click', () => getAudioContext(), { once: true });
+        };
+    </script>
+</body>
+</html>
